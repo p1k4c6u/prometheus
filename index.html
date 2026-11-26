@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prometheus — v0.1</title>
+  <meta name="description" content="Prometheus — market analysis. In development. Estonia, 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --fg: #E6E6E6;
+      --muted: #8A8A8A;
+      --line: #262626;
+      --accent: #FF5A1F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      color: var(--fg);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 40px;
+      padding: clamp(20px, 3vw, 40px);
+    }
+    header, footer { display: flex; justify-content: space-between; gap: 16px; }
+    header { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    footer {
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+
+    main { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(32px, 5vw, 64px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .cursor { color: var(--accent); animation: blink 1.1s steps(1) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+    .spec {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 4px 16px;
+      margin: 0;
+    }
+    .spec dt { color: var(--muted); }
+    .spec dd { margin: 0; }
+
+    .location { display: flex; flex-direction: column; }
+
+    .signup { flex: 0 1 380px; min-width: 0; }
+    .signup form { display: flex; align-items: center; gap: 8px; }
+    .signup input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid #333;
+      border-radius: 0;
+      color: var(--fg);
+      font: inherit;
+      letter-spacing: inherit;
+    }
+    .signup input::placeholder { color: #6B6B6B; }
+    .signup input:focus { outline: none; border-bottom-color: var(--fg); }
+    .signup button {
+      flex: 0 0 auto;
+      height: 44px;
+      padding: 0 4px 0 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+    .signup button:hover, .signup button:focus-visible { color: var(--fg); }
+    .signup .done { margin: 0; height: 44px; display: flex; align-items: center; gap: 8px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span>PROMETHEUS</span>
+    <span class="muted">v0.1 — 2026</span>
+  </header>
+
+  <main>
+    <h1>prometheus<span class="cursor" aria-hidden="true">_</span></h1>
+    <dl class="spec">
+      <dt>type</dt>    <dd>market analysis</dd>
+      <dt>status</dt>  <dd><span class="accent" aria-hidden="true">●</span> in development</dd>
+      <dt>release</dt> <dd>2026</dd>
+    </dl>
+  </main>
+
+  <footer>
+    <div class="location">
+      <span>EE / Estonia</span>
+      <span class="muted">59.4370° N, 24.7536° E</span>
+    </div>
+
+    <div class="signup">
+      <form id="signup-form" novalidate>
+        <span class="accent" aria-hidden="true">&gt;</span>
+        <label for="email" class="sr-only">Email address</label>
+        <input id="email" name="email" type="email" required autocomplete="email"
+               placeholder="email for early access">
+        <button type="submit">[ enter ]</button>
+      </form>
+      <p class="done" id="signup-done" hidden role="status">
+        <span class="accent" aria-hidden="true">✓</span> registered. we'll be in touch.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Paste your form endpoint here (e.g. Formspree: https://formspree.io/f/xxxxxx).
+    // Left empty, the form only shows the success message and saves nothing.
+    const ENDPOINT = '';
+
+    const form = document.getElementById('signup-form');
+    const input = document.getElementById('email');
+    const done = document.getElementById('signup-done');
+    const button = form.querySelector('button');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        input.placeholder = 'enter a valid email';
+        input.value = '';
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      button.textContent = '[ ... ]';
+      try {
+        if (ENDPOINT) {
+          const res = await fetch(ENDPOINT, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: input.value })
+          });
+          if (!res.ok) throw new Error('request failed');
+        }
+        form.hidden = true;
+        done.hidden = false;
+      } catch (err) {
+        button.disabled = false;
+        button.textContent = '[ retry ]';
+      }
+    });
+  </script>
+</body>
+</html>
